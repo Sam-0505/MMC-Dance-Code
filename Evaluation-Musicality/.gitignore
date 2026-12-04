@@ -1,0 +1,7 @@
+data/*
+!data/critic/
+data/critic/*
+!data/critic/mmc_dance_critic.pt
+__pycache__/
+site/videos/
+demo/out/

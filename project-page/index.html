@@ -1,0 +1,375 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MMC-Dance: Music–Motion Coupling in 3D Dance Generation</title>
+<meta name="description" content="Beyond Beat Alignment: Measuring and Improving Music–Motion Coupling in 3D Dance Generation. Two metrics (BPL, IMC) and MMC-Dance, a training-free method that improves coupling over MACE-Dance.">
+<meta property="og:title" content="Beyond Beat Alignment: Music–Motion Coupling in 3D Dance Generation">
+<meta property="og:description" content="Beat-Phase Locking (BPL), Intensity–Motion Coupling (IMC), and MMC-Dance.">
+<style>
+:root{
+  --bg:#ffffff; --fg:#1d1d1f; --muted:#5f6368; --line:#e3e5e8; --card:#f6f7f9;
+  --accent:#5b3fd4; --accent-fg:#ffffff; --good:#0f7b4a; --bad:#b3261e; --best:#efeaff;
+  --maxw:1000px;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#121316; --fg:#ececef; --muted:#a0a4ab; --line:#2a2d33; --card:#1a1c21;
+    --accent:#9c86ff; --accent-fg:#121316; --good:#58c796; --bad:#ff8a80; --best:#2a2447;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#121316; --fg:#ececef; --muted:#a0a4ab; --line:#2a2d33; --card:#1a1c21;
+  --accent:#9c86ff; --accent-fg:#121316; --good:#58c796; --bad:#ff8a80; --best:#2a2447;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:64px}
+body{margin:0;background:var(--bg);color:var(--fg);font:17px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:var(--accent)}
+.wrap{max-width:var(--maxw);margin:0 auto;padding:0 16px}
+nav{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;gap:4px 18px;align-items:center;flex-wrap:wrap;min-height:48px;font-size:14px}
+nav a{color:var(--muted);text-decoration:none;padding:4px 0}
+nav a:hover{color:var(--fg)}
+nav .sp{flex:1}
+nav button{background:none;border:1px solid var(--line);color:var(--muted);border-radius:6px;padding:3px 9px;font:inherit;cursor:pointer}
+header{text-align:center;padding:56px 0 24px}
+h1{font-size:clamp(26px,4.6vw,42px);line-height:1.2;margin:0 0 8px;letter-spacing:-.01em}
+.sub{color:var(--muted);font-size:clamp(16px,2.2vw,20px);margin:0 0 22px}
+.authors{font-size:19px;margin:0}
+.authors span{white-space:nowrap}
+.affil{color:var(--muted);margin:4px 0 22px}
+.btns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:9px 18px;border-radius:999px;background:var(--fg);color:var(--bg);text-decoration:none;font-size:15px;font-weight:600;border:0}
+.btn.off{background:var(--card);color:var(--muted);border:1px dashed var(--line);cursor:default}
+section{padding:34px 0;border-top:1px solid var(--line)}
+section:first-of-type{border-top:0}
+h2{font-size:28px;margin:0 0 14px;letter-spacing:-.01em}
+h3{font-size:20px;margin:28px 0 8px}
+p{margin:0 0 14px}
+.lead{font-size:18px}
+.muted{color:var(--muted)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:700px){.grid2{grid-template-columns:1fr}}
+figure{margin:18px 0}
+figure img,figure video{width:100%;height:auto;display:block;border-radius:10px;border:1px solid var(--line);background:#fff}
+figcaption{color:var(--muted);font-size:15px;margin-top:8px}
+video{background:#000;width:100%;height:auto;display:block;border-radius:10px}
+#teaser figure{max-width:880px;margin-left:auto;margin-right:auto}
+
+.eq{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin:10px 0 14px;overflow-x:auto;font:15px/1.6 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+.tablewrap{overflow-x:auto;margin:12px 0 6px;border:1px solid var(--line);border-radius:10px}
+table{border-collapse:collapse;width:100%;font-size:14.5px;font-variant-numeric:tabular-nums}
+th,td{padding:7px 11px;text-align:right;white-space:nowrap;border-bottom:1px solid var(--line)}
+th:first-child,td:first-child{text-align:left}
+thead th{background:var(--card);font-weight:600;position:sticky;top:0}
+tr:last-child td{border-bottom:0}
+tr.ours td{background:var(--best)}
+tr.ours td:first-child{font-weight:600}
+tr.ref td{color:var(--muted);font-style:italic}
+td.b{font-weight:700}
+td.u{text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:3px}
+.note{font-size:14px;color:var(--muted)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin:18px 0}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.kpi b{display:block;font-size:26px;letter-spacing:-.01em}
+.kpi span{color:var(--muted);font-size:14px}
+.clip{margin:26px auto 34px;max-width:880px}
+.clip h3{margin:0 0 4px}
+.cols{display:grid;grid-template-columns:repeat(3,1fr);text-align:center;font-weight:600;font-size:15px;margin:0 0 6px}
+.mrow{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px;text-align:center;font-size:14px;color:var(--muted)}
+.mrow b{color:var(--fg)}
+.pill{display:inline-block;font-size:12px;border:1px solid var(--line);border-radius:999px;padding:1px 9px;color:var(--muted);vertical-align:middle;margin-left:6px}
+pre{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px;overflow-x:auto;font:13.5px/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;margin:0}
+.copy{margin-top:8px;background:none;border:1px solid var(--line);color:var(--muted);border-radius:6px;padding:4px 10px;cursor:pointer;font:inherit;font-size:13px}
+ul.tight{margin:0 0 14px;padding-left:20px}
+ul.tight li{margin:4px 0}
+footer{border-top:1px solid var(--line);padding:26px 0 48px;color:var(--muted);font-size:14px}
+</style>
+</head>
+<body>
+
+<nav><div class="wrap">
+  <a href="#abstract">Abstract</a>
+  <a href="#metrics">Metrics</a>
+  <a href="#method">Method</a>
+  <a href="#videos">Videos</a>
+  <a href="#results">Results</a>
+  <a href="#ablations">Ablations</a>
+  <a href="#limits">Limitations</a>
+  <a href="#bibtex">BibTeX</a>
+  <span class="sp"></span>
+  <button id="theme" type="button" aria-label="Toggle light/dark theme">Theme</button>
+</div></nav>
+
+<header class="wrap">
+  <h1>Beyond Beat Alignment:<br>Measuring and Improving Music–Motion Coupling in 3D Dance Generation</h1>
+  <p class="sub">MMC-Dance · Beat-Phase Locking (BPL) · Intensity–Motion Coupling (IMC)</p>
+  <p class="authors"><span>Samir Kumar Patro</span> &nbsp;·&nbsp; <span>Xin Li</span></p>
+  <p class="affil">Texas A&amp;M University</p>
+  <div class="btns">
+    <a class="btn" href="https://arxiv.org/abs/2612.01167">Paper (arXiv)</a>
+    <a class="btn" href="https://arxiv.org/pdf/2612.01167">PDF</a>
+    <a class="btn" href="https://github.com/Sam-0505/MMC-Dance">Code</a>
+    <a class="btn" href="#videos">Videos</a>
+  </div>
+</header>
+
+<main class="wrap">
+
+<section id="teaser">
+  <figure>
+    <video id="teaser-video" controls playsinline preload="metadata" src="videos/clip1.mp4#t=0.1"></video>
+    <figcaption>FlowerDance | MACE-Dance | <b>MMC-Dance</b>, same song and same random seed. Each panel shows the dancer, a beat clock with BPL, and the movement-intensity graph with IMC. <b>Unmute for the music.</b> The “How to read” video is in the <a href="#videos">Videos</a> section.</figcaption>
+  </figure>
+</section>
+
+<section id="abstract">
+  <h2>Abstract</h2>
+  <p class="lead">Music-driven 3D dance generation produces increasingly realistic motion, yet music–motion alignment is judged largely by the Beat Alignment Score (BAS), which rewards motion-speed minima near discrete beats and leaves continuous correspondence unmeasured. On FineDance, real dancers even score lower on BAS than the existing models.</p>
+  <p>We present <b>MMC-Dance</b> (Music-Motion Coupled Dance), which builds on MACE-Dance and combines attention masking with guidance learned from real SMPL dance through beat-phase-organized, part-level motion speeds. Together, these tie the dance’s motion to the music’s beat grid and intensity over time.</p>
+  <p>We introduce two interpretable measurements: <b>Beat-Phase Locking (BPL)</b>, which measures sustained, offset-invariant phase consistency between whole-body quantity of motion and the musical beat reference, and <b>Intensity–Motion Coupling (IMC)</b>, which measures zero-lag correspondence between smoothed movement speed and the audio root-mean-square envelope. We validate both by showing that real dancers score significantly higher with their own music than with a tempo-matched mismatched song, whereas MACE-Dance shows no detectable original-music advantage. On FineDance, MMC-Dance improves BPL from 0.304 to 0.392 and IMC from 0.055 to 0.223 over MACE-Dance, outperforming the compared models on both metrics.</p>
+  <div class="kpis">
+    <div class="kpi"><b>0.304 → 0.392</b><span>BPL over MACE-Dance (FineDance, p &lt; 0.001)</span></div>
+    <div class="kpi"><b>0.055 → 0.223</b><span>IMC over MACE-Dance (FineDance); real dance is 0.219</span></div>
+    <div class="kpi"><b>0.296 → 0.395</b><span>BPL on Motorica audio, no fine-tuning</span></div>
+    <div class="kpi"><b>No retraining</b><span>The generator and the critic are frozen at sampling time</span></div>
+  </div>
+</section>
+
+<section id="problem">
+  <h2>Why beat alignment is not enough</h2>
+  <p>BAS asks whether motion-speed minima fall near music beats. That describes event coincidence, not whether movement keeps a stable relationship to the beat across a whole clip. Prior work has already noted the limits of this reading: EDGE observes generated dances scoring above ground truth, and Transflower questions beat matching as a sufficient evaluation. We see the same on FineDance: MACE-Dance’s Motion Expert scores <b>0.229</b> on BAS against <b>0.201</b> for real dance.</p>
+  <p>Movement research separates <i>period</i> locking (matching the beat’s tempo) from <i>phase</i> locking (keeping a stable movement–beat phase, possibly at different preferred offsets), and finds that musical intensity also drives movement. BPL and IMC turn these two observations into metrics.</p>
+</section>
+
+<section id="metrics">
+  <h2>Two metrics for music–motion coupling</h2>
+  <p>Both use whole-body quantity of motion (QoM), the mean joint speed. Both are scale-invariant.</p>
+  <div class="eq">q<sub>t</sub> = (1/J) · Σ<sub>j</sub> ‖ x<sub>t+1,j</sub> − x<sub>t,j</sub> ‖<sub>2</sub></div>
+
+  <div class="grid2">
+    <div class="card">
+      <h3 style="margin-top:0">Beat-Phase Locking (BPL)</h3>
+      <p>Band-pass QoM around the beat rate f<sub>b</sub> (bandwidth 0.15·f<sub>b</sub>), take the Hilbert phase φ<sub>q</sub>, and compare it with the linearly advancing beat phase θ<sub>b</sub>. The score is the length of the mean phase-difference vector.</p>
+      <div class="eq">BPL = | (1/|T|) Σ<sub>t∈T</sub> exp( i [ φ<sub>q</sub>(t) − θ<sub>b</sub>(t) ] ) |</div>
+      <p class="note" style="margin:0">Range 0–1. A constant offset leaves it unchanged, so different preferred phases are fine. A 1% tempo mismatch accumulates phase drift and lowers it. 4 s are trimmed from each end.</p>
+    </div>
+    <div class="card">
+      <h3 style="margin-top:0">Intensity–Motion Coupling (IMC)</h3>
+      <p>Smooth QoM and the audio RMS envelope with the same Gaussian (σ = 0.5 s) and take their Pearson correlation at zero lag.</p>
+      <div class="eq">IMC = corr<sub>t</sub>( G<sub>σ</sub> ∗ q , G<sub>σ</sub> ∗ a )</div>
+      <p class="note" style="margin:0">Range −1 to 1. Positive means movement rises and falls with loudness. No lag search and no trimming.</p>
+    </div>
+  </div>
+
+  <h3>Do they measure music specificity?</h3>
+  <p>Holding the motion fixed, we compare each metric under the original music against three tempo-matched mismatched songs. <b>Real dance</b> scores higher with its own music on BPL and IMC but not on BAS.</p>
+  <div class="tablewrap"><table>
+    <thead><tr><th>Metric</th><th>Dataset</th><th>Original</th><th>Mismatched</th><th>Δ</th><th>95% CI</th><th>p</th><th>Advantage?</th></tr></thead>
+    <tbody>
+      <tr><td>BPL</td><td>FineDance</td><td>0.459</td><td>0.420</td><td>+0.039</td><td>[+0.013, +0.065]</td><td>0.0055</td><td>Yes</td></tr>
+      <tr><td>BPL</td><td>Motorica</td><td>0.420</td><td>0.384</td><td>+0.037</td><td>[+0.018, +0.055]</td><td>0.0002</td><td>Yes</td></tr>
+      <tr><td>IMC</td><td>FineDance</td><td>0.219</td><td>0.092</td><td>+0.127</td><td>[+0.015, +0.228]</td><td>0.0196</td><td>Yes</td></tr>
+      <tr><td>IMC</td><td>Motorica</td><td>0.180</td><td>0.011</td><td>+0.169</td><td>[+0.125, +0.214]</td><td>0.0001</td><td>Yes</td></tr>
+      <tr><td>BAS</td><td>FineDance</td><td>0.211</td><td>0.214</td><td>−0.002</td><td>[−0.023, +0.018]</td><td>0.5856</td><td>No</td></tr>
+      <tr><td>BAS</td><td>Motorica</td><td>0.240</td><td>0.238</td><td>+0.002</td><td>[−0.007, +0.011]</td><td>0.3148</td><td>No</td></tr>
+    </tbody>
+  </table></div>
+  <p class="note">19 FineDance songs and 52 Motorica pieces, equally weighted. One-sided paired sign-flip tests, unadjusted p.</p>
+  <ul class="tight">
+    <li><b>Original-soundtrack identification.</b> Picking the original song among four candidates (chance 25%): BPL 39.3% / 34.9%, IMC 42.9% / 38.4%, BAS 19.0% / 29.8%. A learned BPL+IMC combination reaches <b>45.2% / 42.6%</b> (FineDance / Motorica).</li>
+    <li><b>Temporal controls.</b> Detuning the beat interval by ±1%, IAAFT beat-deviation surrogates, circular RMS shifts, contiguous same-song RMS windows and IAAFT RMS surrogates all lower the scores significantly. A matched-tempo metronome does not change BPL, as intended.</li>
+    <li><b>Synthetic controls.</b> A pose swaying with the beat reaches BPL 0.989 with IMC near zero. A circling pose driven by RMS reaches IMC ≈ 1.000. A vertical bounce reaches BPL 0.772 with only 0.02% of its motion variance in the beat band, which is why we also report a beat-band share <i>r</i><sub>band</sub> next to BPL.</li>
+  </ul>
+</section>
+
+<section id="method">
+  <h2>MMC-Dance</h2>
+  <p>MMC-Dance generates SMPL motion from music features and a genre label with the pretrained MACE-Dance Motion Expert. It adds two ingredients at sampling time. The generator stays fixed and the critic is frozen, so there is no retraining of the dance model.</p>
+  <figure>
+    <img src="assets/fig1.png" alt="MMC-Dance overview: (a) the beat-phase critic is learned from real dance with a ranking loss; (b) guided diffusion sampling with the frozen critic, root-gradient mask, motion-dependent gain and foot correction.">
+    <figcaption><b>Overview.</b> (a) The critic learns beat-phase patterns from real dance by ranking original beat grids above perturbed or other-song grids. (b) The Motion Expert predicts motion using local music attention. Critic gradients pass through forward kinematics to update this prediction, followed by foot-contact correction and a diffusion step.</figcaption>
+  </figure>
+  <div class="grid2">
+    <div class="card"><b>Local music conditioning.</b> Every dance-decoder cross-modal attention layer restricts each motion query to music features within ±60 frames (±2 s at 30 fps). The music encoder keeps global context.</div>
+    <div class="card"><b>Beat-phase critic.</b> Pelvis-relative joint speeds in four body regions are resampled into 16 beat-phase bins, mixed into four event channels, and scored against a learned phase template over all cyclic offsets. Trained on 8 s real FineDance clips with a pairwise ranking loss against drifted, tempo-warped and other-song beat grids.</div>
+    <div class="card"><b>Guided sampling.</b> At each diffusion step ≤ 600 the critic’s gradient, taken through differentiable forward kinematics, updates the predicted clean motion (η = 0.003). The six root-rotation channels are masked out of the gradient, and a motion-dependent gain reduces corrections in still passages.</div>
+    <div class="card"><b>Foot correction.</b> A contact-weighted foot-displacement loss is minimised on the clean-motion prediction with ten gradient steps, using the generator’s own contact predictions above 0.95. 50 sampling steps in total.</div>
+  </div>
+</section>
+
+<section id="videos">
+  <h2>Comparison videos</h2>
+  <p>FineDance clips, 34 s with the song. Left to right: <b>FlowerDance</b>, <b>MACE-Dance</b>, <b>MMC-Dance</b>. All models use the same random seed. The dot on each beat clock is a movement accent placed by where it falls inside the musical beat; the arrow is their average, longer meaning steadier timing. BPL (0–1) and IMC (−1 to 1) are computed on the whole clip.</p>
+
+  <div class="clip">
+    <h3>How to read the videos <span class="pill">guide</span></h3>
+    <video controls playsinline preload="metadata" src="videos/how_to_read.mp4#t=0.5"></video>
+    <p class="note" style="margin-top:8px">A real dancer with the beat clock and the intensity graphs, narrated.</p>
+  </div>
+  <div id="clips"></div>
+  <p class="note">These six clips are selected examples, not a random sample. Per-clip scores are single-seed values. The tables below are computed over all 84 excerpts.</p>
+</section>
+
+<section id="results">
+  <h2>Results on FineDance</h2>
+  <p>84 excerpts from 19 songs, 34 s each, 24-joint SMPL at 30 fps. MMC-Dance has the highest BPL and IMC point estimates among the compared methods. Paired testing confirms the BPL gain over MACE-Dance (p &lt; 0.001). BPL closes about 57% of the gap between MACE-Dance and real dance.</p>
+  <div class="tablewrap"><table id="tab3">
+<thead><tr><th>Method</th><th>BPL ↑</th><th>IMC ↑</th><th>BAS ↑</th><th>VA<sub>60</sub> ↑</th><th>FID<sub>k</sub> ↓</th><th>FID<sub>g</sub> ↓</th><th>FID<sub>s</sub> ↓</th><th>FSR ↓</th><th>DIV<sub>k</sub> ↑</th><th>DIV<sub>g</sub> ↑</th><th>DIV<sub>s</sub> ↑</th></tr></thead>
+<tbody>
+<tr class="ref"><td>Real dance</td><td>0.459</td><td>0.219</td><td>0.201</td><td>—</td><td>—</td><td>—</td><td>—</td><td>6.4</td><td>9.94</td><td>7.54</td><td>6.11</td></tr>
+<tr><td>LODGE</td><td>0.298</td><td>0.206</td><td>0.226</td><td>2.97</td><td>50.00</td><td>35.52</td><td>10.70</td><td class="b">3.2</td><td>5.67</td><td>4.96</td><td>4.64</td></tr>
+<tr><td>MEGADance</td><td>0.279</td><td>0.045</td><td>0.226</td><td>2.88</td><td>50.00</td><td class="b">13.02</td><td>2.50</td><td>10.1</td><td>6.23</td><td>6.27</td><td>5.90</td></tr>
+<tr><td>MACE-Dance</td><td>0.304</td><td>0.055</td><td class="u">0.229</td><td class="u">2.98</td><td class="u">17.83</td><td>25.09</td><td class="u">1.55</td><td>16.5</td><td class="b">10.30</td><td class="b">8.09</td><td class="b">6.24</td></tr>
+<tr><td>FlowerDance</td><td class="u">0.371</td><td class="u">0.219</td><td class="b">0.232</td><td>2.50</td><td>29.73</td><td class="u">19.59</td><td>1.99</td><td class="u">8.9</td><td>8.42</td><td class="u">7.18</td><td>5.99</td></tr>
+<tr class="ours"><td>MMC-Dance (ours)</td><td class="b">0.392</td><td class="b">0.223</td><td>0.222</td><td class="b">3.07</td><td class="b">17.34</td><td>19.84</td><td class="b">1.44</td><td>13.4</td><td class="u">9.02</td><td>6.74</td><td class="u">6.10</td></tr>
+</tbody>
+  </table></div>
+  <p class="note"><b>Bold</b> = best and <u>underline</u> = second best among the models in each column, real dance excluded. FSR in percent. VA<sub>60</sub> is the mean Gemini 2.5 Pro visual–audio alignment rating (1–5, TMD-Bench prompt) on 60 shared clips; on all 84 paired clips MMC-Dance scores 3.31 against MACE-Dance’s 3.08. It is a model-judged score, not a human rating.</p>
+
+  <h3>Trade-offs</h3>
+  <ul class="tight">
+    <li>BAS goes <i>down</i> (0.229 → 0.222). Discrete beat coincidence and continuous coupling rank methods differently.</li>
+    <li>Kinetic and geometric diversity are below MACE-Dance (DIV<sub>k</sub> 9.02 vs 10.30, DIV<sub>g</sub> 6.74 vs 8.09).</li>
+    <li>FlowerDance and LODGE have lower foot skating; MMC-Dance reduces it from MACE-Dance’s 16.5% to 13.4%.</li>
+  </ul>
+
+  <h3>Music specificity of generated dance</h3>
+  <p>With the same tempo-matched mismatches, MMC-Dance shows a significant original-music advantage on both metrics, like real dance. Released MACE-Dance shows none.</p>
+  <div class="tablewrap"><table>
+    <thead><tr><th>Motion source</th><th>Metric</th><th>Original</th><th>Mismatched</th><th>Δ</th><th>95% CI</th><th>p</th><th>Detected?</th></tr></thead>
+    <tbody>
+      <tr class="ref"><td>Real dance</td><td>BPL</td><td>0.459</td><td>0.420</td><td>+0.039</td><td>[+0.013, +0.065]</td><td>0.0055</td><td>Yes</td></tr>
+      <tr><td>MACE-Dance</td><td>BPL</td><td>0.304</td><td>0.305</td><td>−0.001</td><td>[−0.006, +0.004]</td><td>0.6509</td><td>No</td></tr>
+      <tr><td>FlowerDance</td><td>BPL</td><td>0.371</td><td>0.365</td><td>+0.007</td><td>[−0.007, +0.022]</td><td>0.2148</td><td>No</td></tr>
+      <tr class="ours"><td>MMC-Dance</td><td>BPL</td><td>0.392</td><td>0.367</td><td>+0.025</td><td>[+0.013, +0.039]</td><td>0.0003</td><td>Yes</td></tr>
+      <tr class="ref"><td>Real dance</td><td>IMC</td><td>0.219</td><td>0.092</td><td>+0.127</td><td>[+0.015, +0.228]</td><td>0.0196</td><td>Yes</td></tr>
+      <tr><td>MACE-Dance</td><td>IMC</td><td>0.055</td><td>0.057</td><td>−0.001</td><td>[−0.041, +0.036]</td><td>0.5280</td><td>No</td></tr>
+      <tr><td>FlowerDance</td><td>IMC</td><td>0.219</td><td>0.073</td><td>+0.147</td><td>[+0.030, +0.253]</td><td>0.0120</td><td>Yes</td></tr>
+      <tr class="ours"><td>MMC-Dance</td><td>IMC</td><td>0.223</td><td>0.102</td><td>+0.121</td><td>[+0.016, +0.227]</td><td>0.0217</td><td>Yes</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>Beat-band audit</h3>
+  <p>Because BPL keeps only phase, we also report the share of QoM variance inside the beat band. MMC-Dance’s mean share is 3.82% / 4.25% (FineDance / Motorica) against MACE-Dance’s 3.78% / 4.13% and real dance’s 5.52% / 5.39%: phase consistency rises without a detectable change in component strength (p = 0.8629 / 0.5797), and no generated clip falls below real dance’s fifth percentile.</p>
+
+  <h3>Transfer to Motorica audio, without fine-tuning</h3>
+  <p>All generators use FineDance-trained checkpoints.</p>
+  <div class="tablewrap"><table>
+    <thead><tr><th>Method</th><th>BPL ↑</th><th>IMC ↑</th><th>BAS ↑</th><th>FID<sub>k</sub> ↓</th><th>FSR ↓</th><th>DIV<sub>k</sub> ↑</th></tr></thead>
+    <tbody>
+      <tr class="ref"><td>Real dance</td><td>0.420</td><td>0.180</td><td>0.242</td><td>—</td><td>8.3</td><td>10.26</td></tr>
+      <tr><td>LODGE</td><td>0.290</td><td>0.149</td><td>0.256</td><td>115.26</td><td>1.5</td><td>3.46</td></tr>
+      <tr><td>MEGADance</td><td>0.285</td><td>0.026</td><td>0.259</td><td>85.82</td><td>9.5</td><td>4.76</td></tr>
+      <tr><td>MACE-Dance</td><td>0.296</td><td>0.048</td><td>0.243</td><td>72.85</td><td>10.7</td><td>7.71</td></tr>
+      <tr><td>FlowerDance</td><td>0.351</td><td>0.210</td><td>0.226</td><td>192.96</td><td>2.7</td><td>2.78</td></tr>
+      <tr class="ours"><td>MMC-Dance (ours)</td><td>0.395</td><td>0.235</td><td>0.236</td><td>81.06</td><td>6.5</td><td>6.58</td></tr>
+    </tbody>
+  </table></div>
+  <p class="note">BPL improves by +0.099 over MACE-Dance (p &lt; 0.001). The coupling gain comes with a quality trade-off here: kinetic FID rises from 72.85 to 81.06 and diversity falls from 7.71 to 6.58. 289 excerpts from 52 pieces.</p>
+
+  <figure>
+    <img src="assets/fig2.png" alt="Left: poses over eight beats for MACE-Dance and MMC-Dance, shaded by beat-band QoM. Right: audio RMS against smoothed QoM for both models.">
+    <figcaption><b>Qualitative comparison with MACE-Dance.</b> (a) Song 143, slice 7: poses at beat and half-beat phases over eight beats, darker shading meaning higher beat-band QoM. (b) Song 198, slice 0: audio RMS (black), MACE-Dance QoM (green dashed) and MMC-Dance QoM (purple solid), smoothed with σ = 0.5 s and standardised over the clip.</figcaption>
+  </figure>
+</section>
+
+<section id="ablations">
+  <h2>Ablations</h2>
+  <p>Same 84 excerpts and matched generation noise.</p>
+  <div class="tablewrap"><table>
+    <thead><tr><th>Variant</th><th>BPL ↑</th><th>IMC ↑</th><th>BAS ↑</th><th>FID<sub>k</sub> ↓</th><th>FID<sub>g</sub> ↓</th><th>FID<sub>s</sub> ↓</th><th>FSR ↓</th><th>DIV<sub>k</sub> ↑</th><th>DIV<sub>g</sub> ↑</th><th>DIV<sub>s</sub> ↑</th></tr></thead>
+    <tbody>
+      <tr class="ref"><td>MACE-Dance</td><td>0.304</td><td>0.055</td><td>0.229</td><td>17.83</td><td>25.09</td><td>1.546</td><td>16.5</td><td>10.30</td><td>8.09</td><td>6.235</td></tr>
+      <tr><td>Full without gain</td><td>0.385</td><td>0.189</td><td>0.230</td><td>19.91</td><td>26.35</td><td>1.444</td><td>15.2</td><td>8.72</td><td>6.41</td><td>6.102</td></tr>
+      <tr><td>Full without mask</td><td>0.404</td><td>0.055</td><td>0.230</td><td>16.17</td><td>23.21</td><td>1.546</td><td>12.2</td><td>10.05</td><td>8.07</td><td>6.235</td></tr>
+      <tr><td>Full without critic</td><td>0.305</td><td>0.221</td><td>0.218</td><td>19.07</td><td>17.58</td><td>1.443</td><td>11.8</td><td>8.93</td><td>6.81</td><td>6.102</td></tr>
+      <tr><td>Full without foot correction</td><td>0.369</td><td>0.225</td><td>0.224</td><td>17.10</td><td>25.72</td><td>1.444</td><td>21.2</td><td>9.00</td><td>6.69</td><td>6.102</td></tr>
+      <tr><td>Full without root constraint</td><td>0.358</td><td>0.216</td><td>0.219</td><td>27.14</td><td>22.59</td><td>1.443</td><td>15.1</td><td>9.51</td><td>6.72</td><td>6.102</td></tr>
+      <tr class="ours"><td>MMC-Dance (full)</td><td>0.392</td><td>0.223</td><td>0.222</td><td>17.34</td><td>19.84</td><td>1.444</td><td>13.4</td><td>9.02</td><td>6.74</td><td>6.102</td></tr>
+    </tbody>
+  </table></div>
+  <ul class="tight">
+    <li><b>Mask → intensity.</b> Without it IMC falls to 0.055 (Δ −0.167, CI [−0.271, −0.068]). BPL does not drop (0.404; the difference interval includes zero).</li>
+    <li><b>Critic → phase.</b> Without it BPL falls from 0.392 to 0.305 (CI [−0.112, −0.064]) while IMC stays at 0.221.</li>
+    <li><b>Gain → intensity.</b> Removing it lowers IMC from 0.223 to 0.189 (CI [−0.052, −0.018]).</li>
+    <li><b>Root constraint and foot correction → quality.</b> Without them kinetic FID rises to 27.14 and FSR to 21.2%.</li>
+  </ul>
+</section>
+
+<section id="limits">
+  <h2>Limitations</h2>
+  <ul class="tight">
+    <li>BPL and IMC describe correspondence, not causal synchronisation, and RMS is only a proxy for acoustic intensity. IMC has no shift invariance by design.</li>
+    <li>p-values are unadjusted, with nominal significance at 0.05. Cross-method table rankings are point estimates except where a paired test is stated.</li>
+    <li>The MLLM rating is an automated judge (Gemini 2.5 Pro with the TMD-Bench prompt), not human preference. The shared 60-clip subset is conditional on valid, in-frame rendering for all five methods.</li>
+    <li>The coupling gains come with lower diversity, and on Motorica a higher kinetic FID. Future work will extend the measurements across metrical levels and temporal lags, relate them to human judgments, and improve the coupling–diversity balance.</li>
+  </ul>
+</section>
+
+<section id="bibtex">
+  <h2>BibTeX</h2>
+  <pre id="bib">@article{patro2026beyond,
+  title         = {Beyond Beat Alignment: Measuring and Improving Music--Motion Coupling in 3D Dance Generation},
+  author        = {Patro, Samir Kumar and Li, Xin},
+  year          = {2026},
+  eprint        = {2612.01167},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.CV}
+}</pre>
+  <button class="copy" type="button" id="copybib">Copy</button>
+</section>
+
+</main>
+
+<footer><div class="wrap">
+  Built on <a href="https://github.com/Sam-0505/MMC-Dance">MMC-Dance</a>, which extends <a href="https://github.com/AMAP-ML/MACE-Dance">MACE-Dance</a>. Page layout inspired by the project pages of <a href="https://sun-happy-ykx.github.io/MACE-Dance/">MACE-Dance</a>, <a href="https://li-ronghui.github.io/lodge">Lodge</a> and <a href="https://edge-dance.github.io/">EDGE</a>.
+</div></footer>
+
+<script>
+// per-clip whole-clip scores, single seed (FlowerDance | MACE-Dance | MMC-Dance)
+var CLIPS = [
+  {id:1, f:[0.24,0.64], m:[0.27,0.14], o:[0.54,0.88]},
+  {id:2, f:[0.23,0.49], m:[0.04,-0.15], o:[0.63,0.67]},
+  {id:3, f:[0.19,0.55], m:[0.13,0.41], o:[0.47,0.76]},
+  {id:4, f:[0.76,0.70], m:[0.55,0.41], o:[0.64,0.88]},
+  {id:5, f:[0.67,0.54], m:[0.30,0.33], o:[0.50,0.79]},
+  {id:6, f:[0.15,0.20], m:[0.10,-0.52], o:[0.61,0.06]}
+];
+function fmt(x){return (x<0?'−':'')+Math.abs(x).toFixed(2)}
+function cell(a,name,strong){return '<div>'+name+'<br>BPL <b>'+fmt(a[0])+'</b> · IMC <b>'+fmt(a[1])+'</b></div>'}
+var host=document.getElementById('clips');
+CLIPS.forEach(function(c){
+  var d=document.createElement('div'); d.className='clip'; d.id='clip'+c.id;
+  d.innerHTML='<h3>Clip '+c.id+'</h3>'+
+    '<video controls playsinline preload="metadata" src="videos/clip'+c.id+'.mp4#t=0.5"></video>'+
+    '<div class="mrow">'+cell(c.f,'FlowerDance')+cell(c.m,'MACE-Dance')+cell(c.o,'MMC-Dance')+'</div>';
+  host.appendChild(d);
+});
+// one video plays at a time
+document.addEventListener('play',function(e){
+  document.querySelectorAll('video').forEach(function(v){ if(v!==e.target) v.pause(); });
+},true);
+// theme toggle
+(function(){
+  var r=document.documentElement, b=document.getElementById('theme');
+  try{var s=localStorage.getItem('theme'); if(s) r.setAttribute('data-theme',s);}catch(e){}
+  b.addEventListener('click',function(){
+    var dark=r.getAttribute('data-theme')==='dark' || (!r.getAttribute('data-theme') && matchMedia('(prefers-color-scheme: dark)').matches);
+    var n=dark?'light':'dark'; r.setAttribute('data-theme',n);
+    try{localStorage.setItem('theme',n);}catch(e){}
+  });
+})();
+// copy bibtex
+document.getElementById('copybib').addEventListener('click',function(){
+  var t=document.getElementById('bib').textContent, btn=this;
+  (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(function(){btn.textContent='Copied'},function(){
+    var r=document.createRange(); r.selectNodeContents(document.getElementById('bib')); var s=getSelection(); s.removeAllRanges(); s.addRange(r); btn.textContent='Selected, press Ctrl+C';
+  });
+});
+</script>
+</body>
+</html>

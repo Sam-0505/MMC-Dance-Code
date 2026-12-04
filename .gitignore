@@ -1,0 +1,30 @@
+# Python and local environments
+**/__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.ruff_cache/
+
+# Downloaded checkpoints and generated Appearance Expert artifacts
+
+# Motion Expert: downloaded data/checkpoints and generated artifacts
+Expert-Motion/data/
+Expert-Motion/runs/
+Expert-Motion/eval/
+Expert-Motion/renders/
+Expert-Motion/logs/
+Expert-Motion/wandb/
+
+
+# Reference papers
+papers/
+
+# local secrets
+.env
+
+# Tool output and editor settings
+graphify-out/
+**/graphify-out/
+.vscode/
+
+# Leftover local Appearance-side folder (no longer part of the repository)
