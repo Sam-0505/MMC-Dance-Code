@@ -4,7 +4,7 @@
 Samir Kumar Patro, Xin Li · Texas A&M University
 
 [![arXiv](https://img.shields.io/badge/arXiv-2612.01167-green)](https://arxiv.org/abs/2612.01167)
-[![Project Page](https://img.shields.io/badge/Project_Page-MMC--Dance-blue)](https://sam-0505.github.io/MMC-Dance/)
+[![Project Page](https://img.shields.io/badge/Project_Page-MMC--Dance-blue)](https://sam-0505.github.io/MMC-Dance-Code/)
 
 This repository is a fork of [AMAP-ML/MACE-Dance](https://github.com/AMAP-ML/MACE-Dance). It contains the code for **MMC-Dance**, which builds on the released MACE-Dance Motion Expert, and the code for two new music–motion metrics. Setup (weights, data, environment) is [further below](#setup-tested-on-a-single-rtx-4090-24-gb).
 
@@ -18,7 +18,7 @@ This repository is a fork of [AMAP-ML/MACE-Dance](https://github.com/AMAP-ML/MAC
 - **Intensity–Motion Coupling (IMC):** zero-lag correlation between smoothed movement speed and the audio RMS envelope.
 - **MMC-Dance:** a training-free change to the MACE-Dance Motion Expert. A ±2 s local cross-attention mask plus guidance from a frozen beat-phase critic, with a root-rotation gradient mask, a motion-dependent gain and a foot-contact correction. The generator is not retrained.
 
-On FineDance, MMC-Dance raises BPL from 0.304 to 0.392 and IMC from 0.055 to 0.223 over MACE-Dance. See the [project page](https://sam-0505.github.io/MMC-Dance/) for videos and full tables.
+On FineDance, MMC-Dance raises BPL from 0.304 to 0.392 and IMC from 0.055 to 0.223 over MACE-Dance. See the [project page](https://sam-0505.github.io/MMC-Dance-Code/) for videos and full tables.
 
 ![BPL and IMC for MACE-Dance and MMC-Dance on one clip](project-page/assets/fig2.png)
 
