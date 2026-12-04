@@ -6,17 +6,17 @@ Samir Kumar Patro, Xin Li · Texas A&M University
 [![arXiv](https://img.shields.io/badge/arXiv-2612.01167-green)](https://arxiv.org/abs/2612.01167)
 [![Project Page](https://img.shields.io/badge/Project_Page-MMC--Dance-blue)](https://sam-0505.github.io/MMC-Dance-Code/)
 
-This repository is a fork of [AMAP-ML/MACE-Dance](https://github.com/AMAP-ML/MACE-Dance). It contains the code for **MMC-Dance**, which builds on the released MACE-Dance Motion Expert, and the code for two new music–motion metrics. Setup (weights, data, environment) is [further below](#setup-tested-on-a-single-rtx-4090-24-gb).
+This repository contains the code for **MMC-Dance** and for two new music–motion metrics, BPL and IMC. MMC-Dance samples from the released [MACE-Dance](https://github.com/AMAP-ML/MACE-Dance) Motion Expert. Setup (weights, data, environment) is [further below](#setup-tested-on-a-single-rtx-4090-24-gb).
 
 ![MMC-Dance method: a frozen beat-phase critic guides sampling from the frozen Motion Expert](project-page/assets/fig1.png)
 
-*MMC-Dance. (a) A beat-phase critic is learned from real dance. (b) It is then frozen and guides the sampling of the frozen MACE-Dance Motion Expert, together with ±2 s local cross-attention, a root-gradient mask, a motion-dependent gain and a foot correction.*
+*MMC-Dance. (a) A beat-phase critic is learned from real dance. (b) It is then frozen and guides the sampling of a frozen pretrained Motion Expert, together with ±2 s local cross-attention, a root-gradient mask, a motion-dependent gain and a foot correction.*
 
 ### What is in the paper
 
 - **Beat-Phase Locking (BPL):** sustained, offset-invariant phase consistency between whole-body quantity of motion and the musical beat rate.
 - **Intensity–Motion Coupling (IMC):** zero-lag correlation between smoothed movement speed and the audio RMS envelope.
-- **MMC-Dance:** a training-free change to the MACE-Dance Motion Expert. A ±2 s local cross-attention mask plus guidance from a frozen beat-phase critic, with a root-rotation gradient mask, a motion-dependent gain and a foot-contact correction. The generator is not retrained.
+- **MMC-Dance:** a training-free change to the pretrained Motion Expert. A ±2 s local cross-attention mask plus guidance from a frozen beat-phase critic, with a root-rotation gradient mask, a motion-dependent gain and a foot-contact correction. The generator is not retrained.
 
 On FineDance, MMC-Dance raises BPL from 0.304 to 0.392 and IMC from 0.055 to 0.223 over MACE-Dance. See the [project page](https://sam-0505.github.io/MMC-Dance-Code/) for videos and full tables.
 
@@ -26,20 +26,15 @@ On FineDance, MMC-Dance raises BPL from 0.304 to 0.392 and IMC from 0.055 to 0.2
 
 | Path | Contents |
 |---|---|
-| `Expert-Motion/` | MACE-Dance Motion Expert (model, training and test code) and the run scripts (`run_*.sh`) that chain generation and evaluation |
+| `Expert-Motion/` | The pretrained Motion Expert (model code) and the run scripts (`run_*.sh`) that chain generation and evaluation |
 | `Evaluation-Musicality/` | The guided sampler (`mace_sampler.py`), the critic (`critic4.py`, `critic.py`), generation scripts (`gen_mace_test.py`, `gen_wild_songs.py`, `gen_mace_motorica.py`), and the evaluation scripts: BPL (`lock_models.py`), IMC (`loud_models.py`, `loud_models_motorica.py`), BAS (`beat_suite.py`), the authors' FID/DIV metrics (`authors_metrics.py`), foot skating (`fsr_table.py`), and the validity and control experiments. Scores are written to `results/` |
 | `project-page/` | Static project page (plain HTML, can be hosted on GitHub Pages) |
-| `assets/` | Figure used in this README (the MACE-Dance overview) |
 
 ### Building on this repository
 
 This repository contains everything needed to reproduce and extend MMC-Dance: the metrics (BPL, IMC, BAS and their controls), the critic, the guided sampler and the evaluation scripts. You can work on the model directly from here.
 
-![MACE-Dance overview](assets/mace_dance_overview.png)
-
-*Overview of MACE-Dance (figure from the [MACE-Dance repository](https://github.com/AMAP-ML/MACE-Dance)): the Motion Expert produces 3D motion and the Appearance Expert renders it as video. This repository uses only the Motion Expert.*
-
-MMC-Dance does not retrain the Motion Expert. It samples from the released MACE-Dance checkpoint. If you want to **train the Motion Expert yourself**, follow the original MACE-Dance repository, which is the reference for its data and training setup: **[github.com/AMAP-ML/MACE-Dance](https://github.com/AMAP-ML/MACE-Dance)**. The released weights are on [Hugging Face](https://huggingface.co/GD-ML/MACE-Dance).
+MMC-Dance does not retrain the Motion Expert. To train it yourself, follow the original [MACE-Dance repository](https://github.com/AMAP-ML/MACE-Dance); the released weights are on [Hugging Face](https://huggingface.co/GD-ML/MACE-Dance).
 
 ### 1. Generating dance from audio
 
@@ -84,7 +79,7 @@ python ../Evaluation-Musicality/loud_models_motorica.py
 
 ### License
 
-The MMC-Dance code added in this repository is released under the [MIT License](LICENSE). The MACE-Dance Motion Expert code it builds on comes from [AMAP-ML/MACE-Dance](https://github.com/AMAP-ML/MACE-Dance) and is not covered by this license; see that repository for its terms and [THIRD_PARTY.md](THIRD_PARTY.md) for the full list of third-party components.
+The MMC-Dance code is released under the [MIT License](LICENSE). Third-party code in `Expert-Motion/` is not covered by it; see [THIRD_PARTY.md](THIRD_PARTY.md).
 
 ### Citation
 
@@ -99,7 +94,7 @@ The MMC-Dance code added in this repository is released under the [MIT License](
 }
 ```
 
-MMC-Dance builds on MACE-Dance; its BibTeX is at the end of this file.
+If you use the Motion Expert, also cite it (BibTeX at the end of this file).
 
 ---
 
@@ -135,13 +130,13 @@ pip install "https://github.com/Dao-AILab/causal-conv1d/releases/download/v1.5.3
 pip install pytorch3d==0.7.8 --find-links https://dl.fbaipublicfiles.com/pytorch3d/packaging/wheels/py310_cu121_pyt240/download.html
 ```
 
-**Scope.** `Expert-Motion/test.py` is the original MACE-Dance test script: it evaluates on the released test set and writes SMPL motion to `eval/`. To dance to an arbitrary song use `Evaluation-Musicality/gen_wild_songs.py` (section 1). Neither renders video.
+**Scope.** To dance to an arbitrary song use `Evaluation-Musicality/gen_wild_songs.py` (section 1). Nothing here renders video.
 
 ---
 
-## Citing MACE-Dance
+## Citing the Motion Expert
 
-MMC-Dance builds on MACE-Dance. If you use its Motion Expert, please cite:
+If you use the pretrained Motion Expert, please cite:
 
 ```bibtex
 @inproceedings{yang2026macedance,
