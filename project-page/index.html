@@ -78,6 +78,9 @@ td.u{text-decoration:underline;text-decoration-thickness:1.5px;text-underline-of
 .kpi span{color:var(--muted);font-size:14px}
 .clip{margin:26px auto 34px;max-width:880px}
 .clip h3{margin:0 0 4px}
+#guide{width:calc(50% - 11px);margin:26px 0 0;max-width:none}
+@media(max-width:700px){#guide{width:100%}}
+main p,main figcaption{text-align:justify;hyphens:auto}
 #clips{display:grid;grid-template-columns:1fr 1fr;gap:10px 22px;margin-top:26px}
 #clips .clip{margin:0;max-width:none;min-width:0}
 @media(max-width:700px){#clips{grid-template-columns:1fr}}
@@ -149,7 +152,7 @@ footer{border-top:1px solid var(--line);padding:26px 0 48px;color:var(--muted);f
 <section id="videos">
   <h2>Comparison videos</h2>
   <p>Left to right: <b>FlowerDance</b>, <b>MACE-Dance</b>, <b>MMC-Dance</b>. Same song and random seed for all.</p>
-  <div class="clip">
+  <div class="clip" id="guide">
     <h3>How to read the videos <span class="pill">guide</span></h3>
     <video controls playsinline preload="metadata" src="videos/how_to_read.mp4#t=0.5"></video>
   </div>
