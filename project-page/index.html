@@ -163,6 +163,18 @@ footer{border-top:1px solid var(--line);padding:26px 0 48px;color:var(--muted);f
   <h2>Results</h2>
   <div class="kpis">
     <div class="kpi"><b>0.304 → 0.392</b><span>BPL over MACE-Dance (FineDance)</span></div>
+  <p>FineDance: 84 excerpts from 19 songs, 34 s each, 24-joint SMPL at 30 fps.</p>
+  <div class="tablewrap"><table>
+<thead><tr><th>Method</th><th>BPL ↑</th><th>IMC ↑</th><th>BAS ↑</th><th>VA<sub>60</sub> ↑</th><th>FID<sub>k</sub> ↓</th><th>FID<sub>g</sub> ↓</th><th>FID<sub>s</sub> ↓</th><th>FSR ↓</th><th>DIV<sub>k</sub> ↑</th><th>DIV<sub>g</sub> ↑</th><th>DIV<sub>s</sub> ↑</th></tr></thead>
+<tbody>
+<tr><td>LODGE</td><td>0.298</td><td>0.206</td><td>0.226</td><td>2.97</td><td>50.00</td><td>35.52</td><td>10.70</td><td class="b">3.2</td><td>5.67</td><td>4.96</td><td>4.64</td></tr>
+<tr><td>MEGADance</td><td>0.279</td><td>0.045</td><td>0.226</td><td>2.88</td><td>50.00</td><td class="b">13.02</td><td>2.50</td><td>10.1</td><td>6.23</td><td>6.27</td><td>5.90</td></tr>
+<tr><td>MACE-Dance</td><td>0.304</td><td>0.055</td><td class="u">0.229</td><td class="u">2.98</td><td class="u">17.83</td><td>25.09</td><td class="u">1.55</td><td>16.5</td><td class="b">10.30</td><td class="b">8.09</td><td class="b">6.24</td></tr>
+<tr><td>FlowerDance</td><td class="u">0.371</td><td class="u">0.219</td><td class="b">0.232</td><td>2.50</td><td>29.73</td><td class="u">19.59</td><td>1.99</td><td class="u">8.9</td><td>8.42</td><td class="u">7.18</td><td>5.99</td></tr>
+<tr class="ours"><td>MMC-Dance (ours)</td><td class="b">0.392</td><td class="b">0.223</td><td>0.222</td><td class="b">3.07</td><td class="b">17.34</td><td>19.84</td><td class="b">1.44</td><td>13.4</td><td class="u">9.02</td><td>6.74</td><td class="u">6.10</td></tr>
+</tbody>
+  </table></div>
+  <p class="note"><b>Bold</b> = best and <u>underline</u> = second best in each column. FSR in percent. VA<sub>60</sub> is the mean Gemini 2.5 Pro visual–audio alignment rating (1–5) on 60 shared clips, a model-judged score.</p>
     <div class="kpi"><b>0.055 → 0.223</b><span>IMC over MACE-Dance (FineDance)</span></div>
   </div>
 </section>
