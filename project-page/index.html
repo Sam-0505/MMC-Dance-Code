@@ -9,19 +9,10 @@
 <meta property="og:description" content="Beat-Phase Locking (BPL), Intensity–Motion Coupling (IMC), and MMC-Dance.">
 <style>
 :root{
-  --bg:#ffffff; --fg:#1d1d1f; --muted:#5f6368; --line:#e3e5e8; --card:#f6f7f9;
-  --accent:#5b3fd4; --accent-fg:#ffffff; --good:#0f7b4a; --bad:#b3261e; --best:#efeaff;
-  --maxw:1000px;
-}
-@media (prefers-color-scheme: dark){
-  :root:not([data-theme="light"]){
-    --bg:#121316; --fg:#ececef; --muted:#a0a4ab; --line:#2a2d33; --card:#1a1c21;
-    --accent:#9c86ff; --accent-fg:#121316; --good:#58c796; --bad:#ff8a80; --best:#2a2447;
-  }
-}
-:root[data-theme="dark"]{
   --bg:#121316; --fg:#ececef; --muted:#a0a4ab; --line:#2a2d33; --card:#1a1c21;
   --accent:#9c86ff; --accent-fg:#121316; --good:#58c796; --bad:#ff8a80; --best:#2a2447;
+  color-scheme:dark;
+  --maxw:1000px;
 }
 *{box-sizing:border-box}
 html{scroll-behavior:smooth;scroll-padding-top:64px}
@@ -33,7 +24,6 @@ nav .wrap{display:flex;gap:4px 18px;align-items:center;flex-wrap:wrap;min-height
 nav a{color:var(--muted);text-decoration:none;padding:4px 0}
 nav a:hover{color:var(--fg)}
 nav .sp{flex:1}
-nav button{background:none;border:1px solid var(--line);color:var(--muted);border-radius:6px;padding:3px 9px;font:inherit;cursor:pointer}
 header{text-align:center;padding:56px 0 24px}
 h1{font-size:clamp(26px,4.6vw,42px);line-height:1.2;margin:0 0 8px;letter-spacing:-.01em}
 .sub{color:var(--muted);font-size:clamp(16px,2.2vw,20px);margin:0 0 22px}
@@ -96,7 +86,6 @@ ul.tight li{margin:4px 0}
   <a href="#results">Results</a>
   <a href="#bibtex">BibTeX</a>
   <span class="sp"></span>
-  <button id="theme" type="button" aria-label="Toggle light/dark theme">Theme</button>
 </div></nav>
 
 <header class="wrap">
@@ -197,16 +186,6 @@ CLIPS.forEach(function(id){
 document.addEventListener('play',function(e){
   document.querySelectorAll('video').forEach(function(v){ if(v!==e.target) v.pause(); });
 },true);
-// theme toggle
-(function(){
-  var r=document.documentElement, b=document.getElementById('theme');
-  try{var s=localStorage.getItem('theme'); if(s) r.setAttribute('data-theme',s);}catch(e){}
-  b.addEventListener('click',function(){
-    var dark=r.getAttribute('data-theme')==='dark' || (!r.getAttribute('data-theme') && matchMedia('(prefers-color-scheme: dark)').matches);
-    var n=dark?'light':'dark'; r.setAttribute('data-theme',n);
-    try{localStorage.setItem('theme',n);}catch(e){}
-  });
-})();
 // copy bibtex
 document.getElementById('copybib').addEventListener('click',function(){
   var t=document.getElementById('bib').textContent, btn=this;
