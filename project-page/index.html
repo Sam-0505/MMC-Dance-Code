@@ -132,11 +132,11 @@ footer{border-top:1px solid var(--line);padding:26px 0 48px;color:var(--muted);f
   <div class="grid2">
     <div class="card">
       <h3 style="margin-top:0">Beat-Phase Locking (BPL)</h3>
-      <p style="margin:0">Does the body’s movement keep a stable phase with the musical beat across the whole clip? Offset-invariant, 0 to 1.</p>
+      <p style="margin:0">With QoM(t) the mean 3D joint speed over the 24 SMPL joints, φ(t) is the phase of QoM band-passed around the clip’s beat frequency (Hilbert transform) and θ(t) the beat phase, linearly interpolated between beats. BPL is the mean resultant length r = |⟨e<sup>i(φ−θ)</sup>⟩<sub>t</sub>|, so any constant phase offset cancels. Range 0 to 1.</p>
     </div>
     <div class="card">
       <h3 style="margin-top:0">Intensity–Motion Coupling (IMC)</h3>
-      <p style="margin:0">Does movement speed rise and fall with the loudness of the music? Correlation, −1 to 1.</p>
+      <p style="margin:0">Zero-lag Pearson correlation between the audio RMS envelope and QoM(t), both Gaussian-smoothed (σ = 15 frames at 30 fps). Range −1 to 1.</p>
     </div>
   </div>
 </section>
